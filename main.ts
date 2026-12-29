@@ -49,10 +49,17 @@ if (typeof url !== "string" || !addressPattern.test(url)) {
 }
 
 const id: string = url.slice(url.lastIndexOf("/") + 1);
-if (id.length > 25 || (id.length > 1 && id.startsWith("0"))) {
-  throw new Error(`implausible X status id in POST.json: ${id}`);
+if (!/^[0-9]{15,25}$/.test(id) || id.startsWith("0")) {
+  throw new Error(
+    `POST.json url status id must be 15-25 digits without a leading zero, got: ${id}`,
+  );
 }
 const handle: string = url.split("/")[3].toLowerCase();
+if (handle !== "pumamentari") {
+  throw new Error(
+    `POST.json url must name a post by @pumamentari, got handle: @${handle}`,
+  );
+}
 
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, "POST.json"), raw);
